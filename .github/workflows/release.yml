@@ -17,9 +17,11 @@ jobs:
 
       - name: Zip subdirectory
         working-directory: ./loomis-head
-        run: zip -r ${{ github.workspace }}/release.zip .
+        env:
+          TAG: ${{ github.ref_name }}
+        run: zip -r ${{ github.workspace }}/krita-plugin-loomis-method-head-${TAG#v}.zip .
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release.zip
+          files: krita-plugin-loomis-method-head-*.zip
