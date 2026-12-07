@@ -1,10 +1,10 @@
 import os
 
 from krita import DockWidget, DockWidgetFactory, DockWidgetFactoryBase, Extension, Krita
-from PyQt5 import uic
-from PyQt5.QtCore import QStandardPaths, Qt, QTimer
-from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import (
+from PyQt6 import uic
+from PyQt6.QtCore import QStandardPaths, Qt, QTimer
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import (
     QColorDialog,
     QFrame,
     QInputDialog,
@@ -69,9 +69,9 @@ class LoomisProportionsDocker(DockWidget):
         self.setWindowTitle("Loomis Method Head Guide")
         self.setMinimumSize(200, 160)
 
-        app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation) or os.path.expanduser(
-            "~/.local/share/krita"
-        )
+        app_data = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppDataLocation
+        ) or os.path.expanduser("~/.local/share/krita")
         self.preset_store = PresetStore(os.path.join(app_data, PRESET_FOLDER))
         self.perf_store = PerfSettingsStore(os.path.join(app_data, PRESET_FOLDER))
 
@@ -260,13 +260,13 @@ class LoomisProportionsDocker(DockWidget):
         old_dirty = instance.preset_dirty
 
         dlg = QColorDialog(self)
-        dlg.setOption(QColorDialog.DontUseNativeDialog, True)
+        dlg.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog, True)
         dlg.setCurrentColor(old_qcolor)
 
         def apply_color(col: QColor):
             if not col.isValid():
                 return
-            hex_rgb = col.name(QColor.HexRgb)
+            hex_rgb = col.name(QColor.NameFormat.HexRgb)
             self.loomis_head.set_stroke_color(hex_rgb)
             self._sync_color_swatch()
             self.schedule_update()
@@ -286,7 +286,7 @@ class LoomisProportionsDocker(DockWidget):
             self.schedule_update()
 
         dlg.rejected.connect(revert)
-        dlg.exec_()
+        dlg.exec()
 
     def connect_ui(self):
         ui_path = os.path.join(os.path.dirname(__file__), "ui", "LoomisDocker.ui")
@@ -294,8 +294,8 @@ class LoomisProportionsDocker(DockWidget):
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setAlignment(Qt.AlignLeft | Qt.AlignTop)
-        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(self.ui)
         self.setWidget(scroll)
 
@@ -516,10 +516,10 @@ class LoomisProportionsDocker(DockWidget):
                 self,
                 "Save preset",
                 "Overwrite preset “%s”?" % cleaned,
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
-            if answer != QMessageBox.Yes:
+            if answer != QMessageBox.StandardButton.Yes:
                 return
         try:
             saved = self.preset_store.save(cleaned, self.loomis_head.to_config_dict())
@@ -547,10 +547,10 @@ class LoomisProportionsDocker(DockWidget):
             self,
             "Delete preset",
             "Delete preset “%s”?" % name,
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
         )
-        if answer != QMessageBox.Yes:
+        if answer != QMessageBox.StandardButton.Yes:
             return
         try:
             self.preset_store.delete(name)

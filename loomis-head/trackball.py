@@ -1,8 +1,8 @@
 import math
 
-from PyQt5.QtCore import QRect, QRectF, Qt, pyqtSignal
-from PyQt5.QtGui import QBrush, QColor, QPainter, QPainterPath, QPalette, QPen
-from PyQt5.QtWidgets import QToolButton, QWidget
+from PyQt6.QtCore import QRect, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtWidgets import QToolButton, QWidget
 
 from .euclid import Vector3
 
@@ -20,31 +20,31 @@ class _ResetButton(QToolButton):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAutoRaise(True)
-        self.setFocusPolicy(Qt.NoFocus)
-        self.setAttribute(Qt.WA_NoSystemBackground, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self.setToolTip("Reset rotation")
         self.setFixedSize(22, 22)
 
     def paintEvent(self, event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         palette = self.palette()
         scale = min(self.width(), self.height()) / 22.0
         if not self.isEnabled():
-            color = palette.color(QPalette.Disabled, QPalette.ButtonText)
+            color = palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText)
         elif self.isDown():
-            color = palette.color(QPalette.Highlight).darker(120)
+            color = palette.color(QPalette.ColorRole.Highlight).darker(120)
         elif self.underMouse():
-            color = palette.color(QPalette.Highlight)
+            color = palette.color(QPalette.ColorRole.Highlight)
         else:
-            color = QColor(palette.color(QPalette.ButtonText))
+            color = QColor(palette.color(QPalette.ColorRole.ButtonText))
             color.setAlphaF(0.7)
 
         if self.isEnabled() and (self.underMouse() or self.isDown()):
-            background = QColor(palette.color(QPalette.Mid))
+            background = QColor(palette.color(QPalette.ColorRole.Mid))
             background.setAlphaF(0.28 if self.isDown() else 0.18)
-            p.setPen(Qt.NoPen)
+            p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(background)
             p.drawRoundedRect(QRectF(self.rect()).adjusted(1.0, 1.0, -1.0, -1.0), 4.0, 4.0)
 
@@ -59,10 +59,10 @@ class _ResetButton(QToolButton):
         span_angle = (end_angle - start_angle) % 360.0
 
         pen = QPen(color, 1.8 * scale)
-        pen.setCapStyle(Qt.RoundCap)
-        pen.setJoinStyle(Qt.RoundJoin)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
         p.setPen(pen)
-        p.setBrush(Qt.NoBrush)
+        p.setBrush(Qt.BrushStyle.NoBrush)
         arc = QPainterPath()
         arc.arcMoveTo(rect, start_angle)
         arc.arcTo(rect, start_angle, span_angle)
@@ -163,12 +163,13 @@ class TrackballWidget(QWidget):
         return math.atan2(y, x)
 
     def mousePressEvent(self, e):
-        if e.button() != Qt.LeftButton:
+        if e.button() != Qt.MouseButton.LeftButton:
             return super().mousePressEvent(e)
 
+        pos = e.position()
         cx, cy, r = self._center_radius()
-        dx = e.x() - cx
-        dy = e.y() - cy
+        dx = pos.x() - cx
+        dy = pos.y() - cy
         dist = math.hypot(dx, dy)
 
         ring_outer = r
@@ -176,7 +177,7 @@ class TrackballWidget(QWidget):
 
         if ring_inner <= dist <= ring_outer:
             self._mode = "roll"
-            self._theta0 = self._angle_at(e.pos())
+            self._theta0 = self._angle_at(pos)
             self._roll0 = self.roll
         elif dist <= ring_inner:
             self._mode = "turntable"
@@ -185,7 +186,7 @@ class TrackballWidget(QWidget):
 
         if self._mode:
             self._dragging = True
-            self.setCursor(Qt.ClosedHandCursor)
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
             self.drag_started.emit()
             e.accept()
         else:
@@ -195,14 +196,15 @@ class TrackballWidget(QWidget):
         if not self._dragging or not self._mode:
             return super().mouseMoveEvent(e)
 
+        pos = e.position()
         if self._mode == "turntable":
-            v = self._pos_to_forward_vec(e.pos())
+            v = self._pos_to_forward_vec(pos)
             self.yaw = math.atan2(float(v[0]), float(v[2]))
             self.pitch = -math.asin(max(-1.0, min(1.0, float(v[1]))))
             self._update_quaternion()
 
         elif self._mode == "roll":
-            th = self._angle_at(e.pos())
+            th = self._angle_at(pos)
             dth = th - self._theta0
             if dth > math.pi:
                 dth -= 2 * math.pi
@@ -214,7 +216,7 @@ class TrackballWidget(QWidget):
         e.accept()
 
     def mouseReleaseEvent(self, e):
-        if self._dragging and e.button() == Qt.LeftButton:
+        if self._dragging and e.button() == Qt.MouseButton.LeftButton:
             self._dragging = False
             self._mode = None
             self.unsetCursor()
@@ -229,13 +231,13 @@ class TrackballWidget(QWidget):
 
     def paintEvent(self, ev):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
         cx, cy, r = self._center_radius()
         rect = QRect(int(cx - r), int(cy - r), int(2 * r), int(2 * r))
 
         ring_inner = 0.82 * r
         p.setPen(QPen(QColor(170, 170, 170), 2))
-        p.setBrush(Qt.NoBrush)
+        p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawEllipse(rect)
         if ring_inner > 0:
             th = self.roll

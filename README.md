@@ -1,4 +1,15 @@
-# Loomis Method Head Guide for Krita (pine885 fork)
+# Loomis Method Head Guide for Krita
+
+Forked from https://github.com/Pine885/Krita-Plugin-Loomis-Method-Guide-Head-pine885/
+
+Ported to **PyQt6.**
+
+Tested with **Krita 6.0.5** on [archlinux](https://archlinux.org)
+
+*Not tested with Krita 5.*
+
+![](res/screenshot.png)
+---
 
 A Krita docker that draws an adjustable 3D Loomis-method head construction guide as SVG vectors on dedicated vector layers
 
@@ -6,8 +17,10 @@ Based on [Loomis Head Generator by lm0ss](https://github.com/lm0ss/loomis-head-k
 
 ## Requirements
 
-- **Krita 5.x** with Python support (bundled PyQt5, Python ≥ 3.10)
-- Krita 6 / PyQt6 is not supported
+- Krita 6 with Python support
+- PyQt6
+
+*Not tested with Krita 5.*
 
 ## Install
 

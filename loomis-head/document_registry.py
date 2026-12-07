@@ -1,4 +1,4 @@
-from PyQt5.QtCore import QByteArray, QTimer
+from PyQt6.QtCore import QByteArray, QTimer
 
 from . import diag, local_state
 from .config import LOCAL_SAVE_DEBOUNCE
